@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Salary Equivalent &amp; Cost of Living Calculator (2026) | CityPayCompare</title>
+  <meta name="description" content="Compare after-tax salary, rent, and real net savings across 20 global cities." />
+  <meta property="og:title" content="Global Salary Equivalent &amp; Cost of Living Calculator (2026) | CityPayCompare" />
+  <meta property="og:description" content="Compare after-tax salary, rent, and real net savings across 20 global cities." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://citypaycompare.com/" />
+  <!-- AdSense script activates once ADSENSE_CLIENT is set -->
+  
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    html, body { background-color: #090D16; color: #F1F5F9; overflow-x: hidden; }
+    .grad-text { background: linear-gradient(135deg,#34D399,#38BDF8 55%,#A78BFA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .glass { background: rgba(9,13,22,0.92); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 glass border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <a href="/" class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center text-slate-950 font-black text-sm">CP</span>
+        <span class="leading-tight">
+          <span class="block font-black text-white text-sm sm:text-base">CityPayCompare</span>
+          <span class="block text-[10px] text-emerald-400 font-semibold">Global Salary &amp; Cost of Living</span>
+        </span>
+      </a>
+      <nav class="flex items-center gap-1.5 sm:gap-3 text-xs font-bold text-slate-300">
+        <a href="/" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-emerald-300">Salary Calc</a>
+        <a href="/tools/relocation-budget.html" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-400 text-sky-300 hidden sm:inline">Move Budget</a>
+        <a href="/tools/remote-savings.html" class="hover:text-white hidden md:inline">Geo-Arbitrage</a>
+        <a href="/guides.html" class="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-extrabold">Guides</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-7 flex-1 w-full">
+    
+    <section class="mb-10">
+      <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-3">
+        2026 GLOBAL PURCHASING POWER &amp; TAX CALCULATOR
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight mb-3">
+        What Is Your Salary <span class="grad-text">Actually Worth</span> Abroad?
+      </h1>
+      <p class="text-sm sm:text-base text-slate-300 max-w-2xl mb-6">
+        Compare real after-tax take-home pay, 1-bedroom rent, monthly living costs, and net savings across 20 top global cities—plus instant shareable results.
+      </p>
+
+      <div class="rounded-3xl bg-slate-900 border border-slate-800 p-5 sm:p-6 shadow-2xl space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">Current City</label>
+            <select id="c-from" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white"><option value="new-york">New York, USA</option><option value="san-francisco">San Francisco, USA</option><option value="austin">Austin, USA</option><option value="london">London, UK</option><option value="dubai">Dubai, UAE</option><option value="riyadh">Riyadh, Saudi Arabia</option><option value="singapore">Singapore, Singapore</option><option value="tokyo">Tokyo, Japan</option><option value="zurich">Zurich, Switzerland</option><option value="toronto">Toronto, Canada</option><option value="sydney">Sydney, Australia</option><option value="berlin">Berlin, Germany</option><option value="amsterdam">Amsterdam, Netherlands</option><option value="lisbon">Lisbon, Portugal</option><option value="madrid">Madrid, Spain</option><option value="dublin">Dublin, Ireland</option><option value="paris">Paris, France</option><option value="seoul">Seoul, South Korea</option><option value="bangkok">Bangkok, Thailand</option><option value="bali">Bali (Canggu/Ubud), Indonesia</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">Target City</label>
+            <select id="c-to" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white"><option value="new-york">New York, USA</option><option value="san-francisco">San Francisco, USA</option><option value="austin">Austin, USA</option><option value="london">London, UK</option><option value="dubai">Dubai, UAE</option><option value="riyadh">Riyadh, Saudi Arabia</option><option value="singapore">Singapore, Singapore</option><option value="tokyo">Tokyo, Japan</option><option value="zurich">Zurich, Switzerland</option><option value="toronto">Toronto, Canada</option><option value="sydney">Sydney, Australia</option><option value="berlin">Berlin, Germany</option><option value="amsterdam">Amsterdam, Netherlands</option><option value="lisbon">Lisbon, Portugal</option><option value="madrid">Madrid, Spain</option><option value="dublin">Dublin, Ireland</option><option value="paris">Paris, France</option><option value="seoul">Seoul, South Korea</option><option value="bangkok">Bangkok, Thailand</option><option value="bali">Bali (Canggu/Ubud), Indonesia</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">Annual Gross Salary (USD)</label>
+            <input id="c-sal" type="number" min="10000" step="5000" value="120000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white font-bold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-4 rounded-2xl bg-slate-950 border border-emerald-500/40">
+            <div class="text-xs text-emerald-300 font-bold">Equivalent Salary Needed</div>
+            <div id="r-equiv" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">$82,400</div>
+            <div id="r-equiv-local" class="text-[11px] text-slate-400 mt-1">To match your current net savings</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-950 border border-sky-500/40">
+            <div class="text-xs text-sky-300 font-bold">If You Keep Same Salary Abroad</div>
+            <div id="r-diff" class="text-2xl sm:text-3xl font-black text-sky-400 mt-1">+$58,800/yr</div>
+            <div id="r-diff-sub" class="text-[11px] text-slate-400 mt-1">Annual net savings change</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
+            <div class="text-xs text-slate-400 font-bold">Effective Tax Comparison</div>
+            <div id="r-tax" class="text-2xl sm:text-3xl font-black text-white mt-1">31% → 0%</div>
+            <div id="r-rent" class="text-[11px] text-slate-400 mt-1">1BR Rent: $3,600 → $2,250/mo</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950">
+          <table class="w-full text-xs sm:text-sm">
+            <thead class="bg-slate-900 text-slate-300">
+              <tr>
+                <th class="p-3 text-left">Monthly Metric (USD)</th>
+                <th id="th-from" class="p-3 text-left text-sky-300">New York</th>
+                <th id="th-to" class="p-3 text-left text-emerald-400">Dubai</th>
+              </tr>
+            </thead>
+            <tbody id="r-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-copy-link" type="button" class="px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Copy Share Link</button>
+            <button id="btn-copy-post" type="button" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sky-300 font-bold text-xs">Copy Reddit / X Summary</button>
+            <button id="btn-swap" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold text-xs">Swap Cities</button>
+          </div>
+          <span id="c-toast" class="text-xs font-bold text-emerald-400 hidden">Copied!</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <a href="/tools/relocation-budget.html" class="p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-sky-400/60 transition-all">
+          <div class="text-xs font-bold text-sky-400 mb-1">FREE TOOL</div>
+          <div class="text-lg font-extrabold text-white mb-1">Relocation Move-In &amp; Payback Calculator</div>
+          <div class="text-xs text-slate-400">Estimate visas, flights, deposits, and how many months it takes for lower taxes/rent to pay back your move.</div>
+        </a>
+        <a href="/tools/remote-savings.html" class="p-5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 transition-all">
+          <div class="text-xs font-bold text-emerald-400 mb-1">FREE TOOL</div>
+          <div class="text-lg font-extrabold text-white mb-1">Geo-Arbitrage Early Retirement Simulator</div>
+          <div class="text-xs text-slate-400">See how many years faster you hit Financial Independence by earning in USD/GBP while living abroad.</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class="text-xl sm:text-2xl font-black text-white mb-4">Popular City-vs-City Salary Comparisons</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"><a href="/compare/new-york-vs-dubai.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>New York vs Dubai</span><span class="text-slate-500">→</span></a><a href="/compare/london-vs-dubai.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>London vs Dubai</span><span class="text-slate-500">→</span></a><a href="/compare/new-york-vs-london.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>New York vs London</span><span class="text-slate-500">→</span></a><a href="/compare/san-francisco-vs-tokyo.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>San Francisco vs Tokyo</span><span class="text-slate-500">→</span></a><a href="/compare/london-vs-singapore.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>London vs Singapore</span><span class="text-slate-500">→</span></a><a href="/compare/new-york-vs-tokyo.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>New York vs Tokyo</span><span class="text-slate-500">→</span></a><a href="/compare/new-york-vs-lisbon.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>New York vs Lisbon</span><span class="text-slate-500">→</span></a><a href="/compare/austin-vs-dubai.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>Austin vs Dubai</span><span class="text-slate-500">→</span></a><a href="/compare/london-vs-zurich.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>London vs Zurich</span><span class="text-slate-500">→</span></a><a href="/compare/new-york-vs-singapore.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>New York vs Singapore</span><span class="text-slate-500">→</span></a><a href="/compare/toronto-vs-london.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>Toronto vs London</span><span class="text-slate-500">→</span></a><a href="/compare/sydney-vs-singapore.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>Sydney vs Singapore</span><span class="text-slate-500">→</span></a><a href="/compare/berlin-vs-zurich.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>Berlin vs Zurich</span><span class="text-slate-500">→</span></a><a href="/compare/london-vs-amsterdam.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>London vs Amsterdam</span><span class="text-slate-500">→</span></a><a href="/compare/new-york-vs-austin.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>New York vs Austin</span><span class="text-slate-500">→</span></a><a href="/compare/san-francisco-vs-dubai.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>San Francisco vs Dubai</span><span class="text-slate-500">→</span></a><a href="/compare/london-vs-madrid.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>London vs Madrid</span><span class="text-slate-500">→</span></a><a href="/compare/dubai-vs-singapore.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>Dubai vs Singapore</span><span class="text-slate-500">→</span></a><a href="/compare/tokyo-vs-bangkok.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>Tokyo vs Bangkok</span><span class="text-slate-500">→</span></a><a href="/compare/dubai-vs-riyadh.html" class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-400/60 flex items-center justify-between text-xs sm:text-sm font-bold text-slate-200 hover:text-emerald-300 transition-all"><span>Dubai vs Riyadh</span><span class="text-slate-500">→</span></a></div>
+    </section>
+
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl sm:text-2xl font-black text-white">Latest Expat &amp; Relocation Guides</h2>
+        <a href="/guides.html" class="text-xs font-bold text-emerald-400 hover:underline">View All →</a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5"><article class="rounded-2xl bg-slate-900 border border-slate-800 hover:border-sky-400/50 p-5 flex flex-col justify-between"><div><div class="text-[11px] font-bold text-sky-400 mb-1">City Comparison · 2026-12-06</div><h3 class="text-base font-extrabold text-white mb-2"><a href="/articles/new-york-vs-dubai-salary-comparison-2026-12-06.html" class="hover:text-emerald-400">Is $120,000 in New York Better Than $90,000 Tax-Free in Dubai? Real 2026 Savings Breakdown</a></h3><p class="text-xs text-slate-400 leading-relaxed">Evaluating a cross-border move between NYC and the UAE? We break down the real 2026 numbers on taxes, housing, and net savings for high-earning professionals.</p></div><a href="/articles/new-york-vs-dubai-salary-comparison-2026-12-06.html" class="mt-3 text-xs font-extrabold text-emerald-400">Read Guide →</a></article></div>
+    </section>
+
+    <script>
+      const CITIES = [{"slug": "new-york", "name": "New York", "country": "USA", "region": "North America", "rent": 3600, "living": 1850, "tax": 31, "cur": "USD", "fx": 1.0, "note": "Top global salaries, high federal + state + city tax and Manhattan/Brooklyn rent."}, {"slug": "san-francisco", "name": "San Francisco", "country": "USA", "region": "North America", "rent": 3350, "living": 1750, "tax": 32, "cur": "USD", "fx": 1.0, "note": "AI and tech epicenter with high equity comp and California state income tax."}, {"slug": "austin", "name": "Austin", "country": "USA", "region": "North America", "rent": 1850, "living": 1350, "tax": 22, "cur": "USD", "fx": 1.0, "note": "Zero Texas state income tax with a major tech hub and lower housing costs than coastal US cities."}, {"slug": "london", "name": "London", "country": "UK", "region": "Europe", "rent": 2750, "living": 1550, "tax": 31, "cur": "GBP", "fx": 0.79, "note": "Europe's premier finance and tech hub; strong career upside paired with steep Zone 1–2 rents."}, {"slug": "dubai", "name": "Dubai", "country": "UAE", "region": "Middle East", "rent": 2250, "living": 1350, "tax": 0, "cur": "AED", "fx": 3.67, "note": "0% personal income tax, fast-growing remote & expat ecosystem, and high savings rate potential."}, {"slug": "riyadh", "name": "Riyadh", "country": "Saudi Arabia", "region": "Middle East", "rent": 1450, "living": 1050, "tax": 0, "cur": "SAR", "fx": 3.75, "note": "0% personal income tax with surging Vision 2030 expat demand and competitive housing packages."}, {"slug": "singapore", "name": "Singapore", "country": "Singapore", "region": "Asia", "rent": 2850, "living": 1400, "tax": 11, "cur": "SGD", "fx": 1.34, "note": "Asia's premier wealth and tech hub with very low personal income tax but premium condo rents."}, {"slug": "tokyo", "name": "Tokyo", "country": "Japan", "region": "Asia", "rent": 1150, "living": 1050, "tax": 26, "cur": "JPY", "fx": 152.0, "note": "Exceptional safety, transit, and dining value for USD/EUR earners with modest central apartment rents."}, {"slug": "zurich", "name": "Zurich", "country": "Switzerland", "region": "Europe", "rent": 2900, "living": 2100, "tax": 19, "cur": "CHF", "fx": 0.88, "note": "Europe's highest nominal salaries and relatively low Swiss income tax offset by high everyday prices."}, {"slug": "toronto", "name": "Toronto", "country": "Canada", "region": "North America", "rent": 1950, "living": 1300, "tax": 29, "cur": "CAD", "fx": 1.38, "note": "Major North American tech/finance center with lower USD rent than NYC and public healthcare."}, {"slug": "sydney", "name": "Sydney", "country": "Australia", "region": "Oceania", "rent": 2350, "living": 1500, "tax": 28, "cur": "AUD", "fx": 1.53, "note": "High coastal quality of life and strong APAC salaries with tight inner-city rental supply."}, {"slug": "berlin", "name": "Berlin", "country": "Germany", "region": "Europe", "rent": 1550, "living": 1150, "tax": 37, "cur": "EUR", "fx": 0.92, "note": "Startup capital of continental Europe with strong worker protections and higher progressive taxes."}, {"slug": "amsterdam", "name": "Amsterdam", "country": "Netherlands", "region": "Europe", "rent": 2250, "living": 1350, "tax": 34, "cur": "EUR", "fx": 0.92, "note": "English-friendly European HQ hub; expat tax rulings can materially boost first-5-year net pay."}, {"slug": "lisbon", "name": "Lisbon", "country": "Portugal", "region": "Europe", "rent": 1500, "living": 950, "tax": 28, "cur": "EUR", "fx": 0.92, "note": "Top European digital nomad base combining Atlantic lifestyle, mild weather, and strong community."}, {"slug": "madrid", "name": "Madrid", "country": "Spain", "region": "Europe", "rent": 1450, "living": 1000, "tax": 27, "cur": "EUR", "fx": 0.92, "note": "Vibrant European capital with Spain's Digital Nomad Visa and Beckham Law flat-tax option for eligible movers."}, {"slug": "dublin", "name": "Dublin", "country": "Ireland", "region": "Europe", "rent": 2350, "living": 1350, "tax": 33, "cur": "EUR", "fx": 0.92, "note": "EMEA headquarters for major US tech giants with high English-speaking tech comp."}, {"slug": "paris", "name": "Paris", "country": "France", "region": "Europe", "rent": 1850, "living": 1350, "tax": 33, "cur": "EUR", "fx": 0.92, "note": "Growing AI research hub with strong transit and culture, balanced by French social contributions."}, {"slug": "seoul", "name": "Seoul", "country": "South Korea", "region": "Asia", "rent": 1100, "living": 1050, "tax": 22, "cur": "KRW", "fx": 1380.0, "note": "Ultra-fast connectivity, modern infrastructure, and strong value for remote earners."}, {"slug": "bangkok", "name": "Bangkok", "country": "Thailand", "region": "Asia", "rent": 750, "living": 750, "tax": 15, "cur": "THB", "fx": 34.5, "note": "High-luxury-per-dollar Asian hub popular with location-independent founders and remote engineers."}, {"slug": "bali", "name": "Bali (Canggu/Ubud)", "country": "Indonesia", "region": "Asia", "rent": 900, "living": 750, "tax": 15, "cur": "IDR", "fx": 15800.0, "note": "Global remote-work magnet offering villas, coworking, and high geo-arbitrage savings."}];
+      const CMAP = Object.fromEntries(CITIES.map(c => [c.slug, c]));
+      const fEl = document.getElementById('c-from');
+      const tEl = document.getElementById('c-to');
+      const sEl = document.getElementById('c-sal');
+
+      const params = new URLSearchParams(window.location.search);
+      fEl.value = CMAP[params.get('from')] ? params.get('from') : 'new-york';
+      tEl.value = CMAP[params.get('to')] ? params.get('to') : 'dubai';
+      if (params.get('salary')) sEl.value = Number(params.get('salary')) || 120000;
+
+      function fmt(n) { return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString(); }
+
+      let lastSummary = '';
+      function compute() {
+        const c1 = CMAP[fEl.value];
+        const c2 = CMAP[tEl.value];
+        const sal = Math.max(10000, Number(sEl.value) || 100000);
+        const net1 = (sal * (1 - c1.tax / 100)) / 12;
+        const cost1 = c1.rent + c1.living;
+        const sav1 = net1 - cost1;
+
+        const net2Same = (sal * (1 - c2.tax / 100)) / 12;
+        const cost2 = c2.rent + c2.living;
+        const sav2Same = net2Same - cost2;
+
+        const equivGross2 = ((cost2 + Math.max(0, sav1)) * 12) / (1 - c2.tax / 100);
+        const diffYr = (sav2Same - sav1) * 12;
+
+        document.getElementById('r-equiv').textContent = fmt(Math.round(equivGross2 / 100) * 100);
+        document.getElementById('r-equiv-local').textContent = `≈ ${Math.round(equivGross2 * c2.fx).toLocaleString()} ${c2.cur}/yr in ${c2.name}`;
+        document.getElementById('r-diff').textContent = (diffYr >= 0 ? '+' : '') + fmt(diffYr) + '/yr';
+        document.getElementById('r-tax').textContent = `${c1.tax}% → ${c2.tax}%`;
+        document.getElementById('r-rent').textContent = `1BR Rent: ${fmt(c1.rent)} → ${fmt(c2.rent)}/mo`;
+        document.getElementById('th-from').textContent = c1.name;
+        document.getElementById('th-to').textContent = c2.name;
+
+        document.getElementById('r-tbody').innerHTML = [
+          ['After-Tax Take-Home (at ' + fmt(sal) + ')', fmt(net1), fmt(net2Same)],
+          ['1-Bedroom City Rent', fmt(c1.rent), fmt(c2.rent)],
+          ['Other Living Costs (Food/Transit)', fmt(c1.living), fmt(c2.living)],
+          ['Est. Monthly Net Savings', fmt(sav1), fmt(sav2Same)]
+        ].map(([m, v1, v2], i) => `<tr class="${i===3?'bg-slate-900/70 font-extrabold':''}"><td class="p-3 text-slate-300">${m}</td><td class="p-3 text-white">${v1}</td><td class="p-3 text-emerald-400">${v2}</td></tr>`).join('');
+
+        lastSummary = `${fmt(sal)} in ${c1.name} (Est. tax ${c1.tax}%) equals ~${fmt(Math.round(equivGross2/100)*100)} in ${c2.name} (Est. tax ${c2.tax}%). Keeping the same salary changes net savings by ${diffYr>=0?'+':''}${fmt(diffYr)}/yr. Full breakdown: https://citypaycompare.com/?from=${c1.slug}&to=${c2.slug}&salary=${sal}`;
+      }
+
+      function flashToast(msg) {
+        const t = document.getElementById('c-toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        setTimeout(() => t.classList.add('hidden'), 2000);
+      }
+
+      [fEl, tEl, sEl].forEach(el => el.addEventListener('input', compute));
+      document.getElementById('btn-swap').addEventListener('click', () => {
+        const tmp = fEl.value; fEl.value = tEl.value; tEl.value = tmp; compute();
+      });
+      document.getElementById('btn-copy-link').addEventListener('click', () => {
+        const url = `https://citypaycompare.com/?from=${fEl.value}&to=${tEl.value}&salary=${sEl.value}`;
+        if (navigator.clipboard) navigator.clipboard.writeText(url);
+        flashToast('Share link copied!');
+      });
+      document.getElementById('btn-copy-post').addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(lastSummary);
+        flashToast('Reddit/X summary copied!');
+      });
+      compute();
+    </script>
+  </main>
+
+  <footer class="border-t border-slate-800 bg-slate-950/80 mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div>© 2026 CityPayCompare.com · Expat &amp; Remote Salary Benchmarks</div>
+      <div class="flex flex-wrap items-center gap-4 font-semibold">
+        <a href="/tools/relocation-budget.html" class="hover:text-sky-400">Move Budget</a>
+        <a href="/tools/remote-savings.html" class="hover:text-emerald-400">Geo-Arbitrage</a>
+        <a href="/methodology.html" class="hover:text-white">Methodology</a>
+        <a href="/about.html" class="hover:text-white">About</a>
+        <a href="/privacy.html" class="hover:text-white">Privacy</a>
+        <a href="/terms.html" class="hover:text-white">Terms</a>
+        <a href="/disclaimer.html" class="hover:text-white">Disclosure</a>
+        <a href="/contact.html" class="hover:text-white">Contact</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

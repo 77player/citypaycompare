@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geo-Arbitrage Remote Savings Calculator | CityPayCompare</title>
+  <meta name="description" content="Project extra wealth from earning a Tier-1 remote salary abroad." />
+  <meta property="og:title" content="Geo-Arbitrage Remote Savings Calculator | CityPayCompare" />
+  <meta property="og:description" content="Project extra wealth from earning a Tier-1 remote salary abroad." />
+  <meta property="og:type" content="website" />
+  <link rel="canonical" href="https://citypaycompare.com/tools/remote-savings.html" />
+  <!-- AdSense script activates once ADSENSE_CLIENT is set -->
+  
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    html, body { background-color: #090D16; color: #F1F5F9; overflow-x: hidden; }
+    .grad-text { background: linear-gradient(135deg,#34D399,#38BDF8 55%,#A78BFA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .glass { background: rgba(9,13,22,0.92); backdrop-filter: blur(12px); }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 glass border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <a href="/" class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center text-slate-950 font-black text-sm">CP</span>
+        <span class="leading-tight">
+          <span class="block font-black text-white text-sm sm:text-base">CityPayCompare</span>
+          <span class="block text-[10px] text-emerald-400 font-semibold">Global Salary &amp; Cost of Living</span>
+        </span>
+      </a>
+      <nav class="flex items-center gap-1.5 sm:gap-3 text-xs font-bold text-slate-300">
+        <a href="/" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400 text-emerald-300">Salary Calc</a>
+        <a href="/tools/relocation-budget.html" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-400 text-sky-300 hidden sm:inline">Move Budget</a>
+        <a href="/tools/remote-savings.html" class="hover:text-white hidden md:inline">Geo-Arbitrage</a>
+        <a href="/guides.html" class="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-extrabold">Guides</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-7 flex-1 w-full">
+    
+    <section class="max-w-3xl mx-auto">
+      <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-3">GEO-ARBITRAGE SIMULATOR</div>
+      <h1 class="text-2xl sm:text-4xl font-black text-white mb-2">Remote Work Geo-Arbitrage Wealth Calculator</h1>
+      <p class="text-sm text-slate-400 mb-6">See how much extra wealth you build over 5 or 10 years by earning a Tier-1 remote salary while living in a lower-cost or lower-tax hub.</p>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Extra Monthly Savings ($)</label><input id="g-sav" type="number" value="2500" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Annual Return (%)</label><input id="g-ret" type="number" step="0.5" value="8" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-300 mb-1">Years Abroad</label><input id="g-yrs" type="number" value="5" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/40"><div class="text-xs text-emerald-300 font-bold">Extra Wealth Built</div><div id="g-tot" class="text-2xl font-black text-emerald-400 mt-1">$183,692</div></div>
+          <div class="p-4 rounded-xl bg-slate-950 border border-sky-500/40"><div class="text-xs text-sky-300 font-bold">Extra Passive Income (4%)</div><div id="g-pass" class="text-2xl font-black text-sky-400 mt-1">$612/mo</div></div>
+        </div>
+      </div>
+    </section>
+    <script>
+      function calcG() {
+        const m = Math.max(0, Number(document.getElementById('g-sav').value) || 0);
+        const r = Math.max(0, Number(document.getElementById('g-ret').value) || 0) / 100 / 12;
+        const n = Math.max(1, Number(document.getElementById('g-yrs').value) || 1) * 12;
+        const tot = r > 0 ? m * ((Math.pow(1 + r, n) - 1) / r) : m * n;
+        document.getElementById('g-tot').textContent = '$' + Math.round(tot).toLocaleString();
+        document.getElementById('g-pass').textContent = '$' + Math.round((tot * 0.04) / 12).toLocaleString() + '/mo';
+      }
+      ['g-sav','g-ret','g-yrs'].forEach(id => document.getElementById(id).addEventListener('input', calcG));
+      calcG();
+    </script>
+  </main>
+
+  <footer class="border-t border-slate-800 bg-slate-950/80 mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div>© 2026 CityPayCompare.com · Expat &amp; Remote Salary Benchmarks</div>
+      <div class="flex flex-wrap items-center gap-4 font-semibold">
+        <a href="/tools/relocation-budget.html" class="hover:text-sky-400">Move Budget</a>
+        <a href="/tools/remote-savings.html" class="hover:text-emerald-400">Geo-Arbitrage</a>
+        <a href="/methodology.html" class="hover:text-white">Methodology</a>
+        <a href="/about.html" class="hover:text-white">About</a>
+        <a href="/privacy.html" class="hover:text-white">Privacy</a>
+        <a href="/terms.html" class="hover:text-white">Terms</a>
+        <a href="/disclaimer.html" class="hover:text-white">Disclosure</a>
+        <a href="/contact.html" class="hover:text-white">Contact</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
