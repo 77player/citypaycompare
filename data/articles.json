@@ -1,5 +1,42 @@
 [
   {
+    "id": "us-feie-vs-foreign-tax-credit-2026-150k-salary",
+    "category": "Expat Taxes",
+    "date": "2026-12-17",
+    "title": "US FEIE vs Foreign Tax Credit in 2026: Maximizing Savings for $150K Expats",
+    "excerpt": "Evaluating whether the Foreign Earned Income Exclusion or Foreign Tax Credit saves more for American expats earning $150,000 in 2026. This data-driven analysis breaks down tax liabilities, housing exclusions, and net savings.",
+    "intro": "For American expatriates earning a $150,000 remote salary or local package abroad in 2026, navigating IRS obligations remains one of the most critical determinants of net wealth accumulation. Unlike domestic US workers, US citizens and permanent residents are taxed on their worldwide income regardless of where they reside. To mitigate double taxation, the IRS provides two primary mechanisms: the Foreign Earned Income Exclusion (FEIE) and the Foreign Tax Credit (FTC). With the 2026 inflation-adjusted FEIE threshold expected to exceed $125,000, high-earning expats face a complex mathematical choice. Selecting the optimal strategy can mean the difference between paying thousands in residual US taxes or wiping out an effective federal tax liability entirely. This guide breaks down the structural mechanics, tax bracket dynamics, and long-term financial impacts of FEIE versus FTC for a benchmark $150,000 earner living abroad.",
+    "sections": [
+      {
+        "heading": "Decoding the 2026 FEIE Mechanics for a $150,000 Income",
+        "body": "The Foreign Earned Income Exclusion allows qualifying expats to exclude a significant portion of their foreign-earned earned income from US federal income tax. For the 2026 tax year, the exclusion limit hovers around $126,500, supplemented by the Foreign Housing Exclusion or Deduction for qualified housing expenses above a base amount. When applied to a $150,000 salary, the first ~$126,500 is completely sheltered from US income tax. However, the remaining balance of roughly $23,500 is not taxed at the lowest marginal bracket; instead, under the 'stacking rule,' the non-excluded income is taxed at the higher marginal brackets that would have applied had the entire $150,000 been included. Furthermore, choosing the FEIE means you cannot take a Foreign Tax Credit or deduction for foreign taxes paid on the excluded income. If you reside in a high-tax jurisdiction like Germany or the UK, where local income taxes exceed US rates, the FEIE can actually backfire. You forfeit foreign tax credits that could have been carried forward, and you may still owe residual US tax on the amount exceeding the exclusion limit because your effective local tax credits cannot be applied against excluded income."
+      },
+      {
+        "heading": "When the Foreign Tax Credit (FTC) Outperforms the FEIE",
+        "body": "The Foreign Tax Credit operates on a dollar-for-dollar reduction principle, allowing expats to offset US tax liability with income taxes paid to a foreign government. For a $150,000 earner living in a country with a moderate to high income tax rate—such as Spain, France, or Japan—the FTC is almost universally the superior financial strategy. Because local tax rates in these nations easily match or exceed effective US federal rates for a $150,000 income, the foreign taxes paid generate excess FTCs. These excess credits can be carried back one year and forward for up to ten years, creating a powerful tax shield for future capital gains or freelance income. A critical nuance of the FTC is that it applies to earned income without an absolute cap like the FEIE limit. Additionally, utilizing the FTC preserves your earned income status for US Social Security and Medicare calculations, and crucially, it allows you to contribute to a Roth IRA if you have remaining untaxed earned income or spousal income. However, if you reside in a zero-tax or low-tax jurisdiction like Dubai, the UAE, or a Caribbean tax haven, the FTC yields zero benefit because you paid no foreign income tax to credit against your US obligation."
+      },
+      {
+        "heading": "Strategic Decision Framework: Which Saves More Based on Location",
+        "body": "Determining whether FEIE or FTC saves more money at the $150,000 earnings level depends entirely on your host country's tax regime. If your expat destination imposes an effective income tax rate below 15%—such as the UAE (0%), Singapore (low progressive rates), or Mexico (moderate rates)—the FEIE is mathematically superior. By utilizing the FEIE and the housing exclusion, you can successfully drop your US taxable income down to near zero, saving upwards of $15,000 to $22,000 annually in US federal income tax that would otherwise be owed given the lack of foreign tax offsets. Conversely, if your host nation levies an effective tax rate of 25% or higher, abandon the FEIE and elect the FTC. The foreign taxes paid will completely wipe out your US tax liability while generating valuable tax credit carryforwards. High earners must also factor in state tax residency rules, as states like California and New Mexico do not recognize the federal FEIE, meaning state-level domicile breaking is paramount regardless of which federal mechanism you select."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Can I switch between the FEIE and the Foreign Tax Credit each year?",
+        "a": "Yes, but with a major catch. While you can revoke your election to use the FEIE and switch to the FTC, IRS regulations state that once you revoke the FEIE, you cannot elect it again for the next five tax years without explicit IRS consent. Therefore, switching should be a calculated long-term decision based on where you plan to live."
+      },
+      {
+        "q": "How does the Physical Presence Test affect my $150,000 salary tax strategy?",
+        "a": "To qualify for the FEIE, you must pass either the Bona Fide Residence Test or the Physical Presence Test, which requires being physically outside the United States for 330 full days during a 12-month period. If you frequently travel back to the US for remote work or holidays, failing this test means forfeiting the FEIE entirely, making the FTC your mandatory fallback."
+      },
+      {
+        "q": "Does choosing the FEIE or FTC impact my ability to contribute to a US IRA?",
+        "a": "Yes. To contribute to a traditional or Roth IRA, you must have taxable 'earned income.' If you use the FEIE to exclude 100% of your $150,000 salary, your net foreign earned income drops to zero for IRS purposes, rendering you ineligible to make IRA contributions unless you have other non-excluded US or domestic earnings."
+      }
+    ],
+    "zh_summary": "本文为年薪15万美元的美籍海外远程工作者深入解析2026年境外所得免税额（FEIE）与海外税收抵免（FTC）的财务抉择。文章通过实际税率场景对比，指出了低税国家首选FEIE而高税国家应利用FTC的策略框架，帮助高薪外派人员最大化税务减免与净资产积累。"
+  },
+  {
     "id": "avoiding-hidden-fx-fees-usd-abroad-2026-12-16",
     "category": "Expat Banking",
     "date": "2026-12-16",
