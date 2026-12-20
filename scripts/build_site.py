@@ -2,6 +2,7 @@ import datetime
 import email.utils
 import html
 import json
+import re
 import subprocess
 import sys
 import textwrap
@@ -17,6 +18,116 @@ DATA_FILE = Path("data/articles.json")
 DIST = Path("dist")
 SITE_URL = "https://citypaycompare.com"
 ADSENSE_CLIENT = ""     # 过审后填入 ca-pub-XXXXXXXXXXXXXXXX
+
+CANONICAL_HOST = "citypaycompare.com"
+LEGACY_REDIRECTS = {}
+FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CP">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <circle cx="50" cy="14" r="5" fill="#A78BFA"/>
+  <text x="32" y="41" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="900" fill="#0B0F19">CP</text>
+</svg>
+"""
+
+
+def canonical_path(path):
+    """Return the extensionless URL path used as this site's canonical form."""
+    path = str(path or "/")
+    suffix = ""
+    for marker in ("?", "#"):
+        if marker in path:
+            path, tail = path.split(marker, 1)
+            suffix = marker + tail
+            break
+    if path.endswith("/index.html"):
+        path = path[:-len("index.html")]
+    elif path.endswith(".html"):
+        path = path[:-len(".html")]
+    return (path or "/") + suffix
+
+
+def normalize_url(url):
+    url = str(url)
+    if url.startswith(SITE_URL):
+        return SITE_URL + canonical_path(url[len(SITE_URL):] or "/")
+    return url
+
+
+def normalize_html_links(markup):
+    """Normalize internal page links without rewriting external .html links."""
+    pattern = re.compile(r'(href=)(["\'])((?:' + re.escape(SITE_URL) + r')?/[^"\'<>]*?\.html)((?:[?#][^"\'<>]*)?)\2')
+    def repl(match):
+        prefix, quote, target, suffix = match.groups()
+        if target.startswith(SITE_URL):
+            target = normalize_url(target)
+        else:
+            target = canonical_path(target)
+        return f"{prefix}{quote}{target}{suffix or ''}{quote}"
+    return pattern.sub(repl, markup)
+
+
+def write_site_infrastructure():
+    """Write canonical-host redirects and brand assets into the Pages output."""
+    DIST.mkdir(parents=True, exist_ok=True)
+    (DIST / "favicon.svg").write_text(FAVICON_SVG, encoding="utf-8")
+    redirect_lines = ["/index.html / 301"]
+    if CANONICAL_HOST == "yallaplayguide.com":
+        redirect_lines.append("/en/index.html /en/ 301")
+    for old, new in LEGACY_REDIRECTS.items():
+        redirect_lines.append(f"{old} {new} 301")
+        redirect_lines.append(f"{old}.html {new} 301")
+        stale = DIST / old.lstrip("/")
+        for candidate in (stale.with_suffix(".html"), DIST / "pins" / f"{stale.name}.png"):
+            if candidate.exists():
+                candidate.unlink()
+    (DIST / "_redirects").write_text("\n".join(redirect_lines) + "\n", encoding="utf-8")
+    worker = """const CANONICAL_HOST = "__CANONICAL_HOST__";
+const LEGACY_REDIRECTS = __LEGACY_REDIRECTS__;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const isCanonicalHost = url.hostname === CANONICAL_HOST;
+    const isWwwHost = url.hostname === `www.${CANONICAL_HOST}`;
+
+    if (url.pathname === "/favicon.ico") {
+      url.pathname = "/favicon.svg";
+      if (isWwwHost) url.hostname = CANONICAL_HOST;
+      return Response.redirect(url.toString(), 301);
+    }
+
+    if (isCanonicalHost || isWwwHost) {
+      let path = url.pathname;
+      if (path.endsWith("/index.html")) {
+        path = path.slice(0, -"index.html".length) || "/";
+      } else if (path.endsWith(".html")) {
+        path = path.slice(0, -".html".length);
+      }
+      if (Object.prototype.hasOwnProperty.call(LEGACY_REDIRECTS, path)) {
+        path = LEGACY_REDIRECTS[path];
+      }
+      if (isWwwHost || path !== url.pathname) {
+        url.protocol = "https:";
+        url.hostname = CANONICAL_HOST;
+        url.pathname = path;
+        return Response.redirect(url.toString(), 301);
+      }
+    }
+
+    return env.ASSETS.fetch(request);
+  },
+};
+""".replace("__CANONICAL_HOST__", CANONICAL_HOST).replace(
+        "__LEGACY_REDIRECTS__", json.dumps(LEGACY_REDIRECTS)
+    )
+    worker_dir = DIST.parent / "src"
+    worker_dir.mkdir(exist_ok=True)
+    (worker_dir / "worker.js").write_text(worker, encoding="utf-8")
+    (DIST / ".assetsignore").write_text("_worker.js\n", encoding="utf-8")
+    stale_worker = DIST / "_worker.js"
+    if stale_worker.exists():
+        stale_worker.unlink()
+
 PINTEREST_VERIFY = ""   # 如用 HTML 标签认领域名，填入 p:domain_verify 的 content 值
 
 GUMROAD_URL = "https://rokhjow.gumroad.com/l/shrdwd"
@@ -262,6 +373,7 @@ def calc_equivalent(c1, c2, gross_usd):
 
 
 def render_page(title, desc, body_html, canonical_path="/", schema_json=None, og_image=None):
+    canonical_path = globals()["canonical_path"](canonical_path)
     adsense_tag = (
         f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>'
         if ADSENSE_CLIENT
@@ -278,11 +390,12 @@ def render_page(title, desc, body_html, canonical_path="/", schema_json=None, og
         if schema_json
         else ""
     )
-    return f"""<!DOCTYPE html>
+    rendered = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <title>{html.escape(title)} | CityPayCompare</title>
   <meta name="description" content="{html.escape(desc)}" />
   <meta property="og:title" content="{html.escape(title)} | CityPayCompare" />
@@ -340,6 +453,7 @@ def render_page(title, desc, body_html, canonical_path="/", schema_json=None, og
   </footer>
 </body>
 </html>"""
+    return normalize_html_links(rendered)
 
 
 def home_calculator_html(articles):
@@ -656,6 +770,7 @@ def remote_savings_html():
 
 
 def build_rss(items):
+    items = [{**it, "link": normalize_url(it["link"])} for it in items]
     now_rfc = email.utils.format_datetime(datetime.datetime.now(datetime.timezone.utc))
     item_xml = []
     for it in items:
@@ -845,21 +960,22 @@ def build():
     )
 
     legal = {
-        "methodology.html": ("Methodology & Data Sources", "<h1 class='text-2xl font-black mb-4'>Methodology &amp; Assumptions</h1><p class='text-slate-300 leading-relaxed'>CityPayCompare models single-earner benchmark 1-bedroom central/inner-ring rents, core monthly living costs (groceries, transit, utilities, dining), and indicative effective income tax rates for a $100,000 USD benchmark earner. All figures are planning estimates and not formal tax advice.</p>"),
-        "about.html": ("About CityPayCompare", "<h1 class='text-2xl font-black mb-4'>About CityPayCompare</h1><p class='text-slate-300 leading-relaxed'>CityPayCompare helps remote workers, expats, and global job seekers evaluate real after-tax purchasing power before accepting an international offer.</p>"),
-        "privacy.html": ("Privacy Policy", "<h1 class='text-2xl font-black mb-4'>Privacy Policy</h1><p class='text-slate-300 leading-relaxed'>All salary calculations run locally in your browser. We use cookies and Google AdSense to keep our calculators free. You can opt out of personalized ads via Google Ad Settings.</p>"),
-        "terms.html": ("Terms of Service", "<h1 class='text-2xl font-black mb-4'>Terms of Service</h1><p class='text-slate-300 leading-relaxed'>Outputs on CityPayCompare are illustrative estimates for educational planning and do not constitute financial, immigration, or tax advice.</p>"),
-        "disclaimer.html": ("Affiliate Disclosure", "<h1 class='text-2xl font-black mb-4'>Affiliate Disclosure</h1><p class='text-slate-300 leading-relaxed'>Some links to international money transfer, insurance, or eSIM providers may be affiliate links that earn us a commission at no extra cost to you.</p>"),
-        "contact.html": ("Contact Us", "<h1 class='text-2xl font-black mb-4'>Contact Us</h1><p class='text-slate-300 leading-relaxed'>Suggestions or city requests? Email <strong>contact@citypaycompare.com</strong>.</p>"),
+        'methodology.html': ('Methodology & Data Sources', 'How CityPayCompare models salary, rent, living costs, tax, and relocation savings across global cities.', "<h1 class='text-3xl sm:text-4xl font-black text-white mb-4'>Methodology &amp; Assumptions</h1><p class='text-slate-300 leading-relaxed mb-4'>CityPayCompare is a planning model, not a payroll service. Its purpose is to compare the broad purchasing power of a salary across cities before a reader spends time on a detailed offer, visa, or tax calculation.</p><h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Benchmark household</h2><p class='text-slate-300 leading-relaxed mb-4'>The default comparison assumes one earner, a one-bedroom home in a central or inner-ring neighbourhood, and a core monthly basket covering groceries, local transport, utilities, communications, and a moderate amount of dining out. It does not assume school fees, a car, private health insurance, debt payments, or support for dependants. Those items can change the ranking materially and should be added to a personal budget separately.</p><h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Salary and tax treatment</h2><p class='text-slate-300 leading-relaxed mb-4'>City pages use an indicative effective income-tax rate for a benchmark earner rather than reproducing every allowance, social contribution, pension rule, and local surcharge. Actual take-home pay depends on residency, filing status, employer benefits, equity, deductions, and whether income is earned locally or remotely. The model therefore answers “which offer is broadly stronger?” rather than “what will my payslip say?”</p><h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Rent and living-cost inputs</h2><p class='text-slate-300 leading-relaxed mb-4'>Rent and living-cost assumptions are compiled from publicly available city cost references, rental-market reporting, official statistics where available, and editorial checks for internal consistency. Figures are rounded to avoid false precision. Exchange-rate movement, neighbourhood choice, seasonality, and housing quality can all move a real budget away from the benchmark.</p><h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Relocation tools</h2><p class='text-slate-300 leading-relaxed mb-4'>The relocation-budget and geo-arbitrage tools use the figures entered by the reader. A payback period is only as reliable as the moving-cost, salary, rent, and savings assumptions supplied. Readers should obtain current quotes for flights, shipping, deposits, insurance, immigration fees, and temporary housing before committing to a move.</p><h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Updates and limitations</h2><p class='text-slate-300 leading-relaxed mb-4'>City inputs are reviewed periodically, but rents, tax rules, and exchange rates do not wait for an editorial schedule. If you spot a stale figure, send the city, the current source, and the date of that source through the contact page. CityPayCompare does not provide immigration, legal, financial, or tax advice.</p>"),
+        'about.html': ('About CityPayCompare', 'Who operates CityPayCompare and how its salary, rent, and relocation comparisons should be used.', "<h1 class='text-3xl sm:text-4xl font-black text-white mb-4'>About CityPayCompare</h1><p class='text-slate-300 leading-relaxed mb-4'>CityPayCompare is an independent, editor-operated site for remote workers, expatriates, and job seekers comparing offers across borders. A higher headline salary can leave less money at the end of the month once rent, tax, and everyday costs are counted; the site exists to make that trade-off visible before a move is made.</p><p class='text-slate-300 leading-relaxed mb-4'>Its main tools compare after-tax salary and monthly savings across global cities, estimate relocation payback, and model the effect of keeping a higher-cost-city income while living somewhere cheaper. City-versus-city pages and relocation guides explain the same model in a form that can be shared with a partner, employer, or family member.</p><h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Sources and editorial approach</h2><p class='text-slate-300 leading-relaxed mb-4'>The model uses a consistent one-earner benchmark so that cities are compared on the same basis: one-bedroom rent, core living costs, and an indicative effective tax rate. Inputs are drawn from public cost-of-living references, rental reporting, official statistics where available, and editorial consistency checks. The methodology page describes the assumptions and their limits in more detail.</p><p class='text-slate-300 leading-relaxed mb-4'>We round figures deliberately. A city comparison that claims precision to the last dollar would be less honest, not more useful, because neighbourhood, lifestyle, residency, and family circumstances dominate many real budgets.</p><h2 class='text-xl font-extrabold text-white mt-8 mb-3'>Independence</h2><p class='text-slate-300 leading-relaxed mb-4'>CityPayCompare is not a recruitment agency, immigration adviser, bank, insurer, or tax firm. Some outbound links may be affiliate links to relocation-related services; those relationships do not change a city’s rent, tax, or savings inputs.</p><p class='text-slate-300 leading-relaxed mb-4'>Corrections with a current source are welcome through the contact page, especially for rent and tax changes.</p>"),
+        'privacy.html': ('Privacy Policy', 'How CityPayCompare handles salary inputs, hosting logs, cookies, affiliate links, and possible future advertising.', '<h1 class=\'text-3xl sm:text-4xl font-black text-white mb-4\'>Privacy Policy</h1><p class=\'text-slate-300 leading-relaxed mb-4\'><strong>Last updated: 20 December 2026.</strong> This policy describes the information CityPayCompare processes when you read a guide or use a salary and relocation calculator.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Salary and relocation inputs</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>The calculators run in your browser. Salary, city, rent, moving-cost, and savings figures entered into a tool are used locally to display the result and are not submitted to a CityPayCompare account or database. If you copy or share a result link containing parameters, anyone with that link may be able to see the values encoded in it, so share such links only with people you trust.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Technical information</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>Our hosting and content-delivery providers may process IP address, browser and device information, requested pages, referring pages, and request times to deliver the site, prevent abuse, diagnose faults, and understand aggregate traffic. We do not sell personal information and we do not require an account for the free calculators.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Cookies and possible advertising</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>CityPayCompare may apply to display advertising, including Google AdSense, to support its free tools. If advertising is approved and enabled, Google and other advertising partners may use cookies or similar technologies to serve and measure advertisements, including personalised ads based on visits to this and other websites. This policy does not claim that such advertising is already active.</p><p class=\'text-slate-300 leading-relaxed mb-4\'>Visitors will be able to manage Google ad personalisation at <a class="text-emerald-400 hover:underline" href="https://adssettings.google.com/" rel="noopener noreferrer">Google Ad Settings</a>. Google explains its use of information from partner sites at <a class="text-emerald-400 hover:underline" href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">policies.google.com/technologies/partner-sites</a>. Browser settings can block or delete cookies.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Affiliate and external links</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>Links to insurance, money-transfer, eSIM, housing, or other relocation services may be affiliate links. The destination provider receives the information needed to attribute a referral and applies its own privacy policy to any quote, account, or purchase. CityPayCompare does not receive your payment-card details from those providers.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Contact and rights</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>If you email us, we use your message to reply and to record data corrections. Do not email passport copies, bank details, tax returns, or employment contracts. Where applicable law gives you rights of access, correction, or deletion, contact <a class="text-emerald-400 hover:underline" href="mailto:contact@citypaycompare.com">contact@citypaycompare.com</a>. We may revise this policy as tools, advertising, or legal duties change and will update the date above.</p>'),
+        'terms.html': ('Terms of Service', 'Terms for using CityPayCompare salary comparisons, relocation tools, and guides.', '<h1 class=\'text-3xl sm:text-4xl font-black text-white mb-4\'>Terms of Service</h1><p class=\'text-slate-300 leading-relaxed mb-4\'><strong>Last updated: 20 December 2026.</strong> By using CityPayCompare, you accept these terms.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Planning estimates only</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>Salary equivalents, rent and living-cost figures, tax estimates, relocation payback periods, and geo-arbitrage projections are illustrative planning estimates. They are not financial, tax, legal, immigration, employment, or investment advice. Tax residency, work authorisation, social contributions, benefits, family size, and housing choice can produce a materially different result. Obtain advice from qualified professionals and official sources before accepting a job or moving country.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Use of the site</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>You may use the tools for personal relocation planning and internal discussion of a job offer. You must not interfere with the site’s operation, attempt unauthorised access, overload it with automated requests, or republish its city dataset as your own. Short quotations with attribution and a link are permitted.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>External services</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>CityPayCompare links to third-party relocation, insurance, finance, communications, and housing services. We do not control their eligibility rules, prices, availability, or content. An affiliate link does not guarantee that a product is suitable for your nationality, residency, health, or employment circumstances.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Accuracy and liability</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>We work to keep assumptions coherent and current, but city costs and rules change. The site is provided “as is” without a warranty that every figure is complete or current. To the extent permitted by law, we are not liable for decisions made solely from a benchmark estimate or for losses caused by third-party services.</p><h2 class=\'text-xl font-extrabold text-white mt-8 mb-3\'>Changes and contact</h2><p class=\'text-slate-300 leading-relaxed mb-4\'>We may update cities, assumptions, tools, and these terms. Questions about the terms can be sent to <a class="text-emerald-400 hover:underline" href="mailto:contact@citypaycompare.com">contact@citypaycompare.com</a>.</p>'),
+        'disclaimer.html': ('Affiliate Disclosure', 'How affiliate links to relocation and expatriate services work on CityPayCompare.', "<h1 class='text-3xl sm:text-4xl font-black text-white mb-4'>Affiliate Disclosure</h1><p class='text-slate-300 leading-relaxed mb-4'>Some links on CityPayCompare may be affiliate links to international insurance, money-transfer, eSIM, housing, or relocation services. If you buy or sign up through one of those links, we may receive a commission at no extra cost to you.</p><p class='text-slate-300 leading-relaxed mb-4'>A commission does not alter the rent, tax, salary, or living-cost assumptions used in a comparison. Eligibility, exclusions, exchange rates, and prices are set by the provider and should be checked before purchase, particularly for insurance and financial products.</p>"),
+        'contact.html': ('Contact Us', 'Contact CityPayCompare about city data corrections, methodology, and new city requests.', '<h1 class=\'text-3xl sm:text-4xl font-black text-white mb-4\'>Contact Us</h1><p class=\'text-slate-300 leading-relaxed mb-4\'>For a rent, tax, or living-cost correction, a methodology question, or a request for another city, email <a class="text-emerald-400 hover:underline" href="mailto:contact@citypaycompare.com"><strong>contact@citypaycompare.com</strong></a>.</p><p class=\'text-slate-300 leading-relaxed mb-4\'>A useful correction includes the city page, the figure in question, the replacement figure, and a dated source. Screenshots without a source are difficult to verify because rents vary sharply by neighbourhood and property type.</p><p class=\'text-slate-300 leading-relaxed mb-4\'>We cannot assess an individual visa, tax-residency, or employment case by email. Please do not send passports, contracts, bank statements, or other sensitive documents.</p>'),
     }
-    for fname, (lt, lb) in legal.items():
-        (DIST / fname).write_text(render_page(lt, lt, f"<div class='max-w-3xl mx-auto'>{lb}</div>", f"/{fname}"), encoding="utf-8")
+    for fname, (lt, ld, lb) in legal.items():
+        (DIST / fname).write_text(render_page(lt, ld, f"<div class='max-w-3xl mx-auto'>{lb}</div>", f"/{fname}"), encoding="utf-8")
 
+    write_site_infrastructure()
     (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
     (DIST / "ads.txt").write_text("# Paste your Google AdSense pub-XXXXXXXXXXXXXXXX line here once approved\n", encoding="utf-8")
     (DIST / "rss.xml").write_text(build_rss(rss_items), encoding="utf-8")
 
-    sitemap_items = "\n".join(f"  <url><loc>{u}</loc></url>" for u in sorted(set(urls)))
+    sitemap_items = "\n".join(f"  <url><loc>{u}</loc></url>" for u in sorted({normalize_url(u) for u in urls}))
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sitemap_items}\n</urlset>\n', encoding="utf-8")
     print(f"Built {len(TOP_PAIRS)} city pairs + {len(articles)} guides + {len(rss_items)} vertical Pin PNGs + rss.xml into dist/")
 
