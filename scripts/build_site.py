@@ -564,7 +564,7 @@ def home_calculator_html(articles):
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1.5">Annual Gross Salary (USD)</label>
-            <input id="c-sal" type="number" min="10000" step="5000" value="120000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white font-bold" />
+            <input id="c-sal" type="number" min="0" step="5000" value="120000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white font-bold" />
           </div>
         </div>
 
@@ -662,7 +662,8 @@ def home_calculator_html(articles):
       function compute() {{
         const c1 = CMAP[fEl.value];
         const c2 = CMAP[tEl.value];
-        const sal = Math.max(10000, Number(sEl.value) || 100000);
+        const salRaw = Number(sEl.value);
+        const sal = (sEl.value !== '' && Number.isFinite(salRaw)) ? Math.max(0, salRaw) : 100000;
         const net1 = (sal * (1 - c1.tax / 100)) / 12;
         const cost1 = c1.rent + c1.living;
         const sav1 = net1 - cost1;
@@ -678,11 +679,19 @@ def home_calculator_html(articles):
         const breakEvenGross2 = (cost2 * 12) / (1 - c2.tax / 100);
         const diffYr = (sav2Same - sav1) * 12;
 
-        document.getElementById('r-equiv').textContent = fmt(Math.round(equivGross2 / 100) * 100);
-        document.getElementById('r-equiv-local').textContent =
-          `≈ ${{Math.round(equivGross2 * c2.fx).toLocaleString()}} ${{c2.cur}}/yr in ${{c2.name}} · same net savings as now` +
-          (sav1 < 0 ? ` (currently ${{fmt(sav1)}}/mo, so this sits below break-even)` : '') +
-          (equivGross2 < 0 ? ` · even $0 gross in ${{c2.name}} beats your current net savings` : '');
+        const equivRounded = Math.round(equivGross2 / 100) * 100;
+        if (equivGross2 < 0) {{
+          // A negative mathematical equivalent is not a salary: never headline it as one.
+          document.getElementById('r-equiv').textContent = '$0 or below';
+          document.getElementById('r-equiv-local').textContent =
+            `No positive salary needed in ${{c2.name}} — even $0 gross there beats your current net savings ` +
+            `(currently ${{fmt(sav1)}}/mo; mathematical equivalent ${{fmt(equivRounded)}}/yr, not an actual salary)`;
+        }} else {{
+          document.getElementById('r-equiv').textContent = fmt(equivRounded);
+          document.getElementById('r-equiv-local').textContent =
+            `≈ ${{Math.round(equivGross2 * c2.fx).toLocaleString()}} ${{c2.cur}}/yr in ${{c2.name}} · same net savings as now` +
+            (sav1 < 0 ? ` (currently ${{fmt(sav1)}}/mo, so this sits below break-even)` : '');
+        }}
         document.getElementById('r-breakeven').textContent = fmt(Math.round(breakEvenGross2 / 100) * 100);
         document.getElementById('r-breakeven-sub').textContent = `Covers ${{c2.name}} rent + living costs; $0 net savings`;
         document.getElementById('r-diff').textContent = (diffYr >= 0 ? '+' : '') + fmt(diffYr) + '/yr';
@@ -698,7 +707,10 @@ def home_calculator_html(articles):
           ['Est. Monthly Net Savings', fmt(sav1), fmt(sav2Same)]
         ].map(([m, v1, v2], i) => `<tr class="${{i===3?'bg-slate-900/70 font-extrabold':''}}"><td class="p-3 text-slate-300">${{m}}</td><td class="p-3 text-white">${{v1}}</td><td class="p-3 text-emerald-400">${{v2}}</td></tr>`).join('');
 
-        lastSummary = `${{fmt(sal)}} in ${{c1.name}} (Est. tax ${{c1.tax}}%) equals ~${{fmt(Math.round(equivGross2/100)*100)}} in ${{c2.name}} (Est. tax ${{c2.tax}}%) for the same net savings; break-even in ${{c2.name}} is ~${{fmt(Math.round(breakEvenGross2/100)*100)}}. Keeping the same salary changes net savings by ${{diffYr>=0?'+':''}}${{fmt(diffYr)}}/yr. Full breakdown: {SITE_URL}/?from=${{c1.slug}}&to=${{c2.slug}}&salary=${{sal}}`;
+        const equivText = equivGross2 < 0
+          ? `no positive salary needed in ${{c2.name}} (even $0 gross beats current net savings; mathematical equivalent ~${{fmt(equivRounded)}}, not an actual salary)`
+          : `~${{fmt(equivRounded)}} in ${{c2.name}}`;
+        lastSummary = `${{fmt(sal)}} in ${{c1.name}} (Est. tax ${{c1.tax}}%) equals ${{equivText}} (Est. tax ${{c2.tax}}%) for the same net savings; break-even in ${{c2.name}} is ~${{fmt(Math.round(breakEvenGross2/100)*100)}}. Keeping the same salary changes net savings by ${{diffYr>=0?'+':''}}${{fmt(diffYr)}}/yr. Full breakdown: {SITE_URL}/?from=${{c1.slug}}&to=${{c2.slug}}&salary=${{sal}}`;
       }}
 
       function flashToast(msg) {{
@@ -727,17 +739,30 @@ def home_calculator_html(articles):
 
 def pair_page_html(c1, c2, pin_rel_url):
     rows = []
+    neg_notes = []
     for sal in (60000, 100000, 150000, 200000):
         res = calc_equivalent(c1, c2, sal)
         diff_sign = "+" if res["sav_diff_yr"] >= 0 else "-"
+        if res["equiv_gross2"] < 0:
+            # Never present a negative mathematical equivalent as a salary.
+            equiv_cell = "$0 or below*"
+            neg_notes.append(
+                f"At ${sal:,} in {c1['name']}, even $0 gross in {c2['name']} beats current net savings "
+                f"(mathematical equivalent -${abs(res['equiv_gross2']):,}, not an actual salary)."
+            )
+        else:
+            equiv_cell = f"${res['equiv_gross2']:,}"
         rows.append(
             f'<tr class="border-t border-slate-800">'
             f'<td class="p-3 font-bold text-white">${sal:,}</td>'
-            f'<td class="p-3 text-emerald-400 font-bold">${res["equiv_gross2"]:,}</td>'
+            f'<td class="p-3 text-emerald-400 font-bold">{equiv_cell}</td>'
             f'<td class="p-3 text-slate-300">${res["sav1_mo"]:,}/mo</td>'
             f'<td class="p-3 text-sky-300 font-bold">{diff_sign}${abs(res["sav_diff_yr"]):,}/yr</td></tr>'
         )
     sample = calc_equivalent(c1, c2, 100000)
+    neg_note_html = (
+        '<p class="text-xs text-slate-400 mt-2">* ' + " ".join(neg_notes) + "</p>" if neg_notes else ""
+    )
     return f"""
     <article class="max-w-3xl mx-auto">
       <div class="text-xs font-bold text-emerald-400 mb-2">2026 CITY SALARY COMPARISON</div>
@@ -773,6 +798,7 @@ def pair_page_html(c1, c2, pin_rel_url):
           </thead>
           <tbody>{"".join(rows)}</tbody>
         </table>
+        {neg_note_html}
       </div>
 
       <div class="p-5 rounded-2xl bg-slate-900 border border-emerald-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
