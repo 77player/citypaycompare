@@ -1,5 +1,42 @@
 [
   {
+    "id": "bogota-vs-medellin-2027-expat-salary-tax-rent",
+    "category": "City Comparison",
+    "date": "2027-01-02",
+    "title": "Bogotá vs. Medellín: 2027 Expat Financial Showdown for Remote Earners",
+    "excerpt": "Comparing Bogotá and Medellín for high-earning remote professionals in 2027. We analyze local taxes, prime neighborhood rent, and actual net savings on a $90k remote salary.",
+    "intro": "As digital nomads and high-earning remote professionals continue looking beyond traditional European and Southeast Asian hubs, Colombia has emerged as a premier Latin American destination. Yet, choosing between the capital, Bogotá, and the 'City of Eternal Spring,' Medellín, involves vastly different financial trade-offs for expats earning in USD or EUR. While both cities offer incredible lifestyle perks, their cost of living, prime real estate pricing, and tax residency implications diverge significantly. For a remote senior developer or product manager earning $90,000 annually, understanding the nuances of Colombian income tax brackets, peso volatility, and premium neighborhood rental markets is essential before packing your bags for South America in 2027.",
+    "sections": [
+      {
+        "heading": "Salary, Purchasing Power & Effective Tax Rates",
+        "body": "Earning a remote salary of $90,000 USD (roughly 370 million Colombian Pesos at current 2027 exchange rates) places you comfortably in the top tier of local earners in both Bogotá and Medellín. However, your effective tax burden depends entirely on your residency status. Once you cross the 183-day threshold in any consecutive 12-month period, Colombia taxes your worldwide income on a progressive scale reaching up to 39%. For foreign remote workers utilizing the Digital Nomad Visa (or picking up local tax residency via standard routes), navigating DIAN (Colombia's tax authority) requires careful planning, especially regarding foreign asset declarations. In terms of day-to-day purchasing power, your dollar stretches remarkably far in both cities compared to North America or Western Europe. Dining out at high-end restaurants in Bogotá's Zona T or Medellín's El Poblado typically costs $30 to $50 for two people, while private healthcare and high-speed fiber internet run less than $100 per month combined. Yet, Medellín has seen significant price inflation in lifestyle services due to the influx of remote workers, making Bogotá slightly more budget-friendly for pure capital accumulation despite its cooler, rainier climate."
+      },
+      {
+        "heading": "Prime Neighborhood Rent: Zona G vs. El Poblado & Laureles",
+        "body": "Housing represents the single largest variable in your monthly expat budget, and the two cities present distinct real estate landscapes. In Bogotá, expats typically flock to high-altitude, secure northern neighborhoods like Chicó, Rosales, or Usaquén (Zona G). A modern, fully furnished 2-bedroom apartment with 24/7 security and balcony views in these prime districts commands between $1,200 and $1,800 USD per month. Meanwhile, Medellín's expat magnet remains El Poblado—particularly the Manila and Provenza sectors—along with the increasingly popular Laureles neighborhood. In El Poblado, luxury high-rise apartments with amenities like rooftop pools and gyms routinely list between $1,400 and $2,200 USD per month, occasionally surpassing Bogotá's prime rents due to intense short-term rental demand from platforms like Airbnb. If you choose Laureles, you can secure a spacious, traditional apartment for $900 to $1,300 USD. Beyond base rent, utilities (known locally as 'servicios públicos') are stratified by neighborhood strata ('estratos'), meaning higher-income zones pay significantly more cross-subsidization fees for electricity, water, and gas, adding an extra $150 to $250 monthly to your overhead."
+      },
+      {
+        "heading": "Net Savings & The 2027 Expat Financial Verdict",
+        "body": "When calculating bottom-line net savings on a $90,000 remote salary, both Colombian hubs allow for aggressive wealth accumulation, provided you manage lifestyle inflation. Assuming a tax-optimized structure and standard residency compliance, a single expat living in Bogotá can comfortably save between $3,500 and $4,500 USD per month after factoring in rent, upscale dining, private health insurance (EPS plus prepaid medicine like Suramericana), and international travel. In Medellín, higher average rental costs in El Poblado and a tendency toward greater discretionary spending on entertainment often reduce monthly net savings by $300 to $500 compared to Bogotá. Ultimately, Bogotá wins on pure financial efficiency, lower housing costs for equivalent square footage, and a more authentic, cosmopolitan urban experience. Medellín wins on climate, walkability, and social integration. For remote professionals prioritizing maximum net savings alongside a vibrant South American lifestyle, Bogotá edges out Medellín as the superior 2027 financial base."
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Do I need to pay Colombian taxes if I stay in Bogotá or Medellín on a Digital Nomad Visa?",
+        "a": "Holding a Digital Nomad Visa does not automatically exempt you from local taxes. If you reside in Colombia for more than 183 days within any consecutive 12-month period, you become a tax resident and are legally obligated to file and pay progressive income tax on your global earnings to DIAN."
+      },
+      {
+        "q": "Which city is more expensive for renting a modern 2-bedroom apartment?",
+        "a": "Medellin is generally more expensive for prime expat housing, specifically in high-demand pockets of El Poblado, where luxury towers rival North American prices. Bogotá offers more square footage and modern amenities for your money in upscale neighborhoods like Chicó and Rosales."
+      },
+      {
+        "q": "How does the Colombian Peso (COP) exchange rate impact remote earners?",
+        "a": "A strong or volatile COP directly affects your local purchasing power when converting USD or EUR. When the peso strengthens against the dollar, your local rent and dining costs increase in foreign currency terms, though Colombia's generally favorable cost structure still leaves room for high net savings."
+      }
+    ],
+    "zh_summary": "本文对比了波哥大与麦德林在2027年对高收入远程工作者的财务吸引力。通过分析9万美元年薪下的有效税率、治安良好核心区的租金水平（如Zona G与El Poblado），以及日常开销，文章指出波哥大在纯净资产储蓄和租金性价比上略胜一筹，而麦德林则在气候和生活方式上更具吸引力，为数字游民提供了详实的数据决策框架。"
+  },
+  {
     "id": "oslo-vs-helsinki-2027-expat-relocation-savings",
     "category": "City Comparison",
     "date": "2027-01-01",
